@@ -1,11 +1,14 @@
-
 FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-COPY . .
+COPY requirements.txt .
 
-RUN pip install --no-cache-dir \
-    apache-airflow==2.10.5
+RUN pip install --no-cache-dir -r requirements.txt
 
-CMD ["python", "--version"]
+COPY src/ ./src/
+
+CMD ["python", "-m", "src.main"]
