@@ -3,17 +3,14 @@ from credit_risk.main import main
 
 def test_application_name(capsys):
     main()
-    output = capsys.readouterr().out
-    assert "Credit Risk Analytics Platform" in output
+    assert "Credit Risk Analytics Platform" in capsys.readouterr().out
 
 
 def test_environment(capsys):
     main()
-    output = capsys.readouterr().out
-    assert "Environment: Development" in output
+    assert "Environment: Development" in capsys.readouterr().out
 
 
 def test_target_records(capsys):
     main()
-    output = capsys.readouterr().out
-    assert "Target records: 100000" in output
+    assert "Target records: 100000" in capsys.readouterr().out
