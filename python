@@ -1,13 +1,30 @@
-import pandas as pd, hashlib, logging
-from sqlalchemy import create_engine
+import os
+import sys
+import pandas as pd
+from sqlalchemy import create_engine, text
 
-def ingest(path: str, table: str, schema: dict, engine):
-    df = pd.read_csv(path)
-    missing = set(schema) - set(df.columns)
-    assert not missing, f"Schema contract भङ्ग: {missing}"
-    df = df.astype(schema)
-    df["_src_file"] = path
-    df["_row_hash"] = pd.util.hash_pandas_object(df, index=False).astype(str)
-    df["_loaded_at"] = pd.Timestamp.utcnow()
-    df.to_sql(table, engine, schema="bronze", if_exists="append", index=False)
-    logging.info("loaded %s rows into bronze.%s", len(df), table)
+DB_URL = os.getenv(
+    "NRB_DB_URL", "postgresql+psycopg2://nrb:nrb_dev_pw@localhost:5432/nrb_analytics"
+)
+engine = create_engine(DB_URL)
+
+path = sys.argv[1] if len(sys.argv) > 1 else "data/synthetic/loans.csv"
+df = pd.read_csv(path)
+
+required = {"loan_id", "year", "sector", "loan_amount_npr", "ltv", "interest_rate",
+            "tenor_months", "prior_delinquencies", "dpd", "gdp_growth",
+            "cpi_yoy", "default_12m"}
+missing = required - set(df.columns)
+assert not missing, f"Schema contract भङ्ग: {missing}"
+
+df["_src_file"] = path
+
+with engine.begin() as conn:          # एउटै transaction: delete + insert
+    conn.execute(text("DELETE FROM bronze.loans WHERE _src_file = :f"), {"f": path})
+    df.to_sql("loans", conn, schema="bronze", if_exists="append",
+              index=False, chunksize=5000, method="multi")
+    n = conn.execute(text("SELECT count(*) FROM bronze.loans WHERE _src_file = :f"),
+                     {"f": path}).scalar()
+
+assert n == len(df), f"Row count मेल खाएन: फाइल={len(df)}, DB={n}"
+print(f"bronze.loans मा {n:,} पङ्क्ति लोड भयो")
