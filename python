@@ -1,0 +1,13 @@
+import pandas as pd, hashlib, logging
+from sqlalchemy import create_engine
+
+def ingest(path: str, table: str, schema: dict, engine):
+    df = pd.read_csv(path)
+    missing = set(schema) - set(df.columns)
+    assert not missing, f"Schema contract भङ्ग: {missing}"
+    df = df.astype(schema)
+    df["_src_file"] = path
+    df["_row_hash"] = pd.util.hash_pandas_object(df, index=False).astype(str)
+    df["_loaded_at"] = pd.Timestamp.utcnow()
+    df.to_sql(table, engine, schema="bronze", if_exists="append", index=False)
+    logging.info("loaded %s rows into bronze.%s", len(df), table)

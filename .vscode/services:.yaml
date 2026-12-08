@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: nrb
+      POSTGRES_PASSWORD: nrb_dev_pw   # विकासका लागि मात्र, उत्पादनमा Vault/KeyVault
+      POSTGRES_DB: nrb_analytics
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/ddl:/docker-entrypoint-initdb.d:ro
+volumes:
+  pgdata:

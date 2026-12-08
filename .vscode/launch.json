@@ -1,0 +1,19 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        
+
+
+        {
+            "type": "tsql",
+            "request": "launch",
+            "name": "Debug T-SQL (local)",
+            "program": "${file}",
+            "connectionString": "Server=(localdb)\\\\MSSQLLocalDB;Database=MyDb;Integrated Security=true;TrustServerCertificate=true",
+            "mode": "invoke"
+        }
+    ]
+}
